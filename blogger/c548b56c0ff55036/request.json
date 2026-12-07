@@ -1,0 +1,23 @@
+{
+  "platform_content_id": "c548b56c0ff55036",
+  "article_id": "c548b56c0ff55036",
+  "blog_post_id": "5210358010728016123",
+  "blog_url": "https://anime-archive-fan.blogspot.com/2026/12/spy-x-family-season-3-2027-release_0735625576.html",
+  "required_artwork_categories": [
+    "featured",
+    "inline"
+  ],
+  "artwork_count_requirements": {
+    "featured": 1,
+    "inline": 1,
+    "total": 2
+  },
+  "artwork_by_category": {
+    "featured": [],
+    "inline": []
+  },
+  "status": "NEEDS_ARTWORK",
+  "created_at": "2026-12-07T10:24:00.307489+00:00",
+  "published_without_images": true,
+  "artwork_retry_eligible": true
+}

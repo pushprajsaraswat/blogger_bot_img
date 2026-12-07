@@ -1,0 +1,29 @@
+{
+  "platform_content_id": "e52dfb81e1bd6153",
+  "article_id": "e52dfb81e1bd6153",
+  "blog_post_id": "671886999304114117",
+  "blog_url": "https://anime-archive-fan.blogspot.com/2026/12/rezero-season-3-2027-release-white-fox.html",
+  "required_artwork_categories": [
+    "featured",
+    "inline"
+  ],
+  "artwork_count_requirements": {
+    "featured": 1,
+    "inline": 1,
+    "total": 2
+  },
+  "artwork_by_category": {
+    "featured": [],
+    "inline": []
+  },
+  "status": "NEEDS_ARTWORK",
+  "created_at": "2026-12-07T06:24:42.553058+00:00",
+  "published_without_images": true,
+  "artwork_retry_eligible": true,
+  "discovered_total": 0,
+  "discovered_by_category": {
+    "featured": 0,
+    "inline": 0
+  },
+  "last_discovery_sync": "2026-12-07T09:43:56.963085+00:00"
+}

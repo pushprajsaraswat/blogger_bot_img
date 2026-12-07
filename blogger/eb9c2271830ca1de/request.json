@@ -1,0 +1,29 @@
+{
+  "platform_content_id": "eb9c2271830ca1de",
+  "article_id": "eb9c2271830ca1de",
+  "blog_post_id": "7319101707172922256",
+  "blog_url": "https://anime-archive-fan.blogspot.com/2026/12/vertical-anime-shorts-2025-mobile-first.html",
+  "required_artwork_categories": [
+    "featured",
+    "inline"
+  ],
+  "artwork_count_requirements": {
+    "featured": 1,
+    "inline": 1,
+    "total": 2
+  },
+  "artwork_by_category": {
+    "featured": [],
+    "inline": []
+  },
+  "status": "NEEDS_ARTWORK",
+  "created_at": "2026-12-06T12:24:12.007829+00:00",
+  "published_without_images": true,
+  "artwork_retry_eligible": true,
+  "discovered_total": 0,
+  "discovered_by_category": {
+    "featured": 0,
+    "inline": 0
+  },
+  "last_discovery_sync": "2026-12-07T09:43:56.969321+00:00"
+}

@@ -1,0 +1,29 @@
+{
+  "platform_content_id": "59ce2af3b2102417",
+  "article_id": "59ce2af3b2102417",
+  "blog_post_id": "6706917752211785720",
+  "blog_url": "https://anime-archive-fan.blogspot.com/2026/12/dandadan-season-3-2027-science-saru.html",
+  "required_artwork_categories": [
+    "cover",
+    "inline"
+  ],
+  "artwork_count_requirements": {
+    "cover": 1,
+    "inline": 1,
+    "total": 2
+  },
+  "artwork_by_category": {
+    "cover": [],
+    "inline": []
+  },
+  "status": "NEEDS_ARTWORK",
+  "created_at": "2026-12-07T01:48:26.224744+00:00",
+  "published_without_images": true,
+  "artwork_retry_eligible": true,
+  "discovered_total": 0,
+  "discovered_by_category": {
+    "cover": 0,
+    "inline": 0
+  },
+  "last_discovery_sync": "2026-12-07T09:43:56.882418+00:00"
+}

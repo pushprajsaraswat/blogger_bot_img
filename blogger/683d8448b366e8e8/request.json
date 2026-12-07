@@ -1,0 +1,29 @@
+{
+  "platform_content_id": "683d8448b366e8e8",
+  "article_id": "683d8448b366e8e8",
+  "blog_post_id": "5526041487332862602",
+  "blog_url": "https://anime-archive-fan.blogspot.com/2026/12/solo-leveling-season-2-2027-release-1.html",
+  "required_artwork_categories": [
+    "featured",
+    "inline"
+  ],
+  "artwork_count_requirements": {
+    "featured": 1,
+    "inline": 1,
+    "total": 2
+  },
+  "artwork_by_category": {
+    "featured": [],
+    "inline": []
+  },
+  "status": "NEEDS_ARTWORK",
+  "created_at": "2026-12-07T06:24:18.038742+00:00",
+  "published_without_images": true,
+  "artwork_retry_eligible": true,
+  "discovered_total": 0,
+  "discovered_by_category": {
+    "featured": 0,
+    "inline": 0
+  },
+  "last_discovery_sync": "2026-12-07T09:43:56.907183+00:00"
+}

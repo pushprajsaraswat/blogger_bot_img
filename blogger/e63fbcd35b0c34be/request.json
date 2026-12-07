@@ -1,0 +1,29 @@
+{
+  "platform_content_id": "e63fbcd35b0c34be",
+  "article_id": "e63fbcd35b0c34be",
+  "blog_post_id": "2501889887151228867",
+  "blog_url": "https://anime-archive-fan.blogspot.com/2026/12/classroom-of-elite-season-3-2027.html",
+  "required_artwork_categories": [
+    "featured",
+    "inline"
+  ],
+  "artwork_count_requirements": {
+    "featured": 1,
+    "inline": 1,
+    "total": 2
+  },
+  "artwork_by_category": {
+    "featured": [],
+    "inline": []
+  },
+  "status": "NEEDS_ARTWORK",
+  "created_at": "2026-12-07T05:11:08.444969+00:00",
+  "published_without_images": true,
+  "artwork_retry_eligible": true,
+  "discovered_total": 0,
+  "discovered_by_category": {
+    "featured": 0,
+    "inline": 0
+  },
+  "last_discovery_sync": "2026-12-07T09:43:56.966816+00:00"
+}

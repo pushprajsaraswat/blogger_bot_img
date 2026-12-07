@@ -1,0 +1,23 @@
+{
+  "platform_content_id": "0668e82abc43c4b9",
+  "article_id": "0668e82abc43c4b9",
+  "blog_post_id": "3850678638844922243",
+  "blog_url": "https://anime-archive-fan.blogspot.com/2026/12/one-piece-season-2-2027-release-date_065417744.html",
+  "required_artwork_categories": [
+    "featured",
+    "inline"
+  ],
+  "artwork_count_requirements": {
+    "featured": 1,
+    "inline": 1,
+    "total": 2
+  },
+  "artwork_by_category": {
+    "featured": [],
+    "inline": []
+  },
+  "status": "NEEDS_ARTWORK",
+  "created_at": "2026-12-07T10:27:54.386153+00:00",
+  "published_without_images": true,
+  "artwork_retry_eligible": true
+}

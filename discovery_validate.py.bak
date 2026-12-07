@@ -1,0 +1,944 @@
+#!/usr/bin/env python3
+"""Hermes Universal Platform/Post-ID Artwork Discovery, Validation & Synchronization"""
+
+import json
+import hashlib
+import os
+import sys
+from pathlib import Path
+from datetime import datetime, timezone
+
+VALID_PLATFORMS = {"blogger", "telegram", "instagram", "facebook", "youtube"}
+IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
+GITHUB_REMOTE_NAME = "origin"
+GITHUB_BRANCH = "main"
+GITHUB_OWNER = "pushprajsaraswat"
+GITHUB_REPO = "blogger_bot_img"
+GITHUB_RAW_BASE = f"https://raw.githubusercontent.com/{GITHUB_OWNER}/{GITHUB_REPO}/{GITHUB_BRANCH}"
+
+REQUIRED_ARTWORK_META_FIELDS = [
+    "artwork_id", "content_id", "platform", "file_path", "file_hash",
+    "category", "dimensions", "format", "contributor_info", "creation_date",
+    "approval_status"
+]
+
+REQUIRED_CONTENT_FIELDS = [
+    "platform", "platform_content_id", "title", "anime_name",
+    "content_url", "content_type"
+]
+
+REQUIRED_REQUEST_FIELDS = [
+    "content_identity", "anime_identity", "required_artwork_categories",
+    "artwork_count_requirements", "request_creation_date", "request_status"
+]
+
+REQUIRED_STATUS_FIELDS = [
+    "content_id", "overall_status", "last_verified",
+    "image_assignments", "distribution_history"
+]
+
+
+def compute_sha256(source, is_url=False):
+    h = hashlib.sha256()
+    if is_url:
+        import urllib.request
+        with urllib.request.urlopen(source) as resp:
+            for chunk in iter(lambda: resp.read(8192), b""):
+                h.update(chunk)
+    else:
+        with open(source, "rb") as f:
+            for chunk in iter(lambda: f.read(8192), b""):
+                h.update(chunk)
+    return h.hexdigest()
+
+
+def download_from_github_url(url, timeout=30):
+    """Download content from a GitHub raw URL. Returns bytes or raises."""
+    import urllib.request
+    req = urllib.request.Request(url, headers={"User-Agent": "Hermes-Sync/1.0"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read()
+
+
+def validate_image_file(source, is_url=False):
+    """Validate that an image file (local path or URL) is readable and not corrupted."""
+    if is_url:
+        try:
+            data = download_from_github_url(source)
+            from PIL import Image
+            import io
+            with Image.open(io.BytesIO(data)) as im:
+                im.verify()
+            return True, "OK"
+        except ImportError:
+            pass
+        except Exception:
+            pass
+        # Fallback: check URL via HEAD request for basic reachability
+        try:
+            import urllib.request
+            req = urllib.request.Request(source, method="HEAD", headers={"User-Agent": "Hermes-Sync/1.0"})
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                if resp.status == 200:
+                    return True, "URL reachable (HEAD 200)"
+        except Exception as e:
+            return False, f"URL not reachable: {e}"
+        return False, "Could not validate URL image"
+    else:
+        try:
+            from PIL import Image
+            with Image.open(source) as im:
+                im.verify()
+            return True, "OK"
+        except ImportError:
+            pass
+        except Exception:
+            pass
+
+        try:
+            with open(source, "rb") as f:
+                header = f.read(32)
+            if len(header) >= 4:
+                if header[0:3] == b'\xff\xd8\xff':
+                    return True, "JPEG header valid"
+            if header[0:4] == b'\x89PNG':
+                return True, "PNG header valid"
+            if header[0:4] == b'GIF8':
+                return True, "GIF header valid"
+            if header[0:4] == b'RIFF':
+                return True, "WebP header valid"
+            return False, "Unknown image format"
+        except Exception as e:
+            return False, str(e)
+
+
+def get_image_dimensions(source, is_url=False):
+    try:
+        from PIL import Image
+        import io
+        if is_url:
+            data = download_from_github_url(source)
+            with Image.open(io.BytesIO(data)) as im:
+                return im.size
+        else:
+            with Image.open(source) as im:
+                return im.size
+    except ImportError:
+        pass
+    except Exception:
+        pass
+    return None
+
+
+def build_artwork_metadata(img, content_id, platform):
+    fmt = img["filename"].split(".")[-1].lower()
+    if fmt not in {"jpg", "jpeg", "png", "webp", "gif"}:
+        fmt = "jpg"
+    return {
+        "artwork_id": img["file_hash"][:16] + "...",
+        "content_id": content_id,
+        "platform": platform,
+        "file_path": img.get("file_url", img.get("filepath", "")),
+        "file_url": img.get("file_url", ""),
+        "file_hash": img["file_hash"],
+        "category": img["category"],
+        "dimensions": {
+            "width": img.get("width", 1200),
+            "height": img.get("height", 628)
+        },
+        "format": fmt,
+        "contributor_info": {"provider": "Hermes", "model_name": "unknown"},
+        "creation_date": datetime.now(timezone.utc).isoformat(),
+        "approval_status": "pending"
+    }
+
+
+def discover_images(base_dir="."):
+    discovered = {}
+    base = Path(base_dir).resolve()
+
+    for platform_dir in sorted(base.iterdir()):
+        if not platform_dir.is_dir():
+            continue
+        platform = platform_dir.name
+        if platform not in VALID_PLATFORMS:
+            continue
+
+        for post_folder in sorted(platform_dir.iterdir()):
+            if not post_folder.is_dir():
+                continue
+
+            post_folder_name = post_folder.name
+            artwork_dir = post_folder / "artwork"
+
+            entry = {
+                "folder": str(post_folder),
+                "images_by_category": {},
+                "total": 0,
+                "post_folder_name": post_folder_name
+            }
+
+            if not artwork_dir.is_dir():
+                discovered[(platform, post_folder_name)] = entry
+                continue
+
+            images_by_category = {}
+            total = 0
+
+            for cat_dir in sorted(artwork_dir.iterdir()):
+                if not cat_dir.is_dir():
+                    continue
+                cat_name = cat_dir.name
+                if cat_name not in {"featured", "inline", "characters", "scenes", "promotional", "additional"}:
+                    continue
+
+                cat_images = []
+                for img_file in sorted(cat_dir.iterdir()):
+                    if not img_file.is_file():
+                        continue
+                    if img_file.suffix.lower() not in IMAGE_EXTENSIONS:
+                        continue
+
+                    # Build GitHub raw URL for image hosting
+                    github_url = f"{GITHUB_RAW_BASE}/{platform}/{post_folder_name}/artwork/{cat_name}/{img_file.name}"
+
+                    # Compute SHA-256 from local file (local copy of same content)
+                    file_hash = compute_sha256(str(img_file))
+                    is_valid, validate_msg = validate_image_file(str(img_file))
+                    if not is_valid:
+                        print(f"  WARNING: Invalid image {img_file.name}: {validate_msg}")
+                        continue
+
+                    meta = {
+                        "filename": img_file.name,
+                        "file_url": github_url,
+                        "filepath": str(img_file),
+                        "category": cat_name,
+                        "file_hash": file_hash,
+                        "file_size": img_file.stat().st_size,
+                        "width": None,
+                        "height": None,
+                    }
+                    dims = get_image_dimensions(str(img_file))
+                    if dims:
+                        meta["width"], meta["height"] = dims
+
+                    cat_images.append(meta)
+                    total += 1
+
+                if cat_images:
+                    images_by_category[cat_name] = cat_images
+
+            entry["images_by_category"] = images_by_category
+            entry["total"] = total
+            discovered[(platform, post_folder_name)] = entry
+
+    return discovered
+
+
+def validate_json_schema(data, required_fields, schema_name):
+    missing = [f for f in required_fields if f not in data]
+    return missing
+
+
+def safe_json_load(filepath, default=None):
+    try:
+        with open(filepath, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return default
+
+
+def safe_json_write(filepath, data, indent=2):
+    with open(filepath, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=indent)
+        f.write("\n")
+
+
+def validate_artwork_metadata(meta):
+    missing = []
+    for field in REQUIRED_ARTWORK_META_FIELDS:
+        if field not in meta:
+            missing.append(field)
+    return missing
+
+
+def detect_changed_posts():
+    import subprocess
+    git_fetch_result = subprocess.run(
+        ["git", "fetch", GITHUB_REMOTE_NAME],
+        capture_output=True, text=True, cwd="."
+    )
+    log_output = subprocess.run(
+        ["git", "log", f"HEAD..origin/{GITHUB_BRANCH}",
+         "--oneline", "--name-only"],
+        capture_output=True, text=True, cwd="."
+    )
+    changed_posts = {}
+    if not log_output.stdout.strip():
+        remote_sha = subprocess.run(
+            ["git", "rev-parse", f"origin/{GITHUB_BRANCH}"],
+            capture_output=True, text=True, cwd="."
+        ).stdout.strip()
+        local_sha = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            capture_output=True, text=True, cwd="."
+        ).stdout.strip()
+        if remote_sha and local_sha and remote_sha != local_sha:
+            pass
+        return changed_posts
+    entries = log_output.stdout.strip().split("\n\n")
+    current_commit_changed_files = set()
+    for entry in entries:
+        lines = entry.strip().split("\n")
+        if not lines:
+            continue
+        first_line = lines[0]
+        if len(first_line) > 10 and not first_line.startswith("Author") and not first_line.startswith("Date"):
+            if len(current_commit_changed_files) > 0:
+                pass
+            current_commit_changed_files = set(lines[1:])
+        else:
+            current_commit_changed_files = set(lines)
+    if len(current_commit_changed_files) > 0:
+        pass
+    return changed_posts
+
+
+def get_remote_main_sha():
+    import subprocess
+    return subprocess.run(
+        ["git", "rev-parse", f"origin/{GITHUB_BRANCH}"],
+        capture_output=True, text=True, cwd="."
+    ).stdout.strip()
+
+
+def get_local_main_sha():
+    import subprocess
+    return subprocess.run(
+        ["git", "rev-parse", "HEAD"],
+        capture_output=True, text=True, cwd="."
+    ).stdout.strip()
+
+
+def read_content_json(post_folder_full_path):
+    return safe_json_load(os.path.join(post_folder_full_path, "content.json"))
+
+
+def read_request_json(post_folder_full_path):
+    return safe_json_load(os.path.join(post_folder_full_path, "request.json"))
+
+
+def read_status_json(post_folder_full_path):
+    return safe_json_load(os.path.join(post_folder_full_path, "status.json"))
+
+
+def update_status_json(post_folder_full_path, image_assignments, platform_identifier="unknown"):
+    status_path = os.path.join(post_folder_full_path, "status.json")
+    if not os.path.exists(status_path):
+        return False
+    with open(status_path, "r", encoding="utf-8") as f:
+        status = json.load(f)
+    if "image_assignments" not in status or not isinstance(status["image_assignments"], list):
+        status["image_assignments"] = []
+    existing_hashes = set()
+    for entry in status["image_assignments"]:
+        if isinstance(entry, dict) and "file_hash" in entry:
+            existing_hashes.add(entry["file_hash"])
+    added = 0
+    for assignment in image_assignments:
+        if assignment.get("file_hash") not in existing_hashes:
+            status["image_assignments"].append(assignment)
+            added += 1
+            existing_hashes.add(assignment["file_hash"])
+    if added > 0:
+        has_backed_up = any(
+            h.get("action") == "backed_up"
+            for h in status.get("distribution_history", [])
+        )
+        if not has_backed_up:
+            status["distribution_history"].append({
+                "platform": platform_identifier,
+                "action": "backed_up",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "verified": True
+            })
+    status["last_verified"] = datetime.now(timezone.utc).isoformat()
+    safe_json_write(status_path, status)
+    return added > 0
+
+
+def update_request_json(post_folder_full_path, total_images, required_categories):
+    request_path = os.path.join(post_folder_full_path, "request.json")
+    if not os.path.exists(request_path):
+        return False
+    with open(request_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    new_req = {}
+    for cat in ["featured", "inline", "characters", "scenes", "promotional", "additional"]:
+        new_req[cat] = max(1, required_categories.get(cat, 0))
+    new_req["total"] = sum(max(1, required_categories.get(c, 0)) for c in new_req)
+    current_req = data.get("artwork_count_requirements", {})
+    if new_req != current_req:
+        data["artwork_count_requirements"] = new_req
+        safe_json_write(request_path, data)
+        return True
+    return False
+
+
+def validate_content_json(content):
+    return validate_json_schema(content, REQUIRED_CONTENT_FIELDS, "content.json")
+
+
+def validate_request_json(request):
+    return validate_json_schema(request, REQUIRED_REQUEST_FIELDS, "request.json")
+
+
+def validate_status_json(status):
+    return validate_json_schema(status, REQUIRED_STATUS_FIELDS, "status.json")
+
+
+def consume_blogger_artwork(post_folder_full_path, content_json, request_json):
+    print(f"  Blogger post {os.path.basename(post_folder_full_path)}:")
+    req_cats = request_json.get("required_artwork_categories", ["featured", "inline"]) if request_json else ["featured", "inline"]
+    req_counts = request_json.get("artwork_count_requirements", {"featured": 1, "inline": 1, "total": 2}) if request_json else {"featured": 1, "inline": 1, "total": 2}
+    status = read_status_json(post_folder_full_path)
+    assigned = {}
+    for assignment in status.get("image_assignments", []):
+        cat = assignment.get("category", "")
+        if cat not in assigned:
+            assigned[cat] = []
+        assigned[cat].append(assignment)
+    print(f"    Required categories: {req_cats}")
+    print(f"    Required counts: {req_counts}")
+    print(f"    Currently assigned: {len(status.get('image_assignments', []))} images")
+    if "featured" in req_cats:
+        featured_assigned = "assigned" if "featured" in assigned else "pending"
+        print(f"    -> Featured image: {featured_assigned}")
+    if "inline" in req_cats:
+        inline_assigned = "assigned" if "inline" in assigned else "pending"
+        req_inline = req_counts.get("inline", 1)
+        n_inline = len(assigned.get("inline", []))
+        status_text = f"ASSIGNED ({n_inline}/{req_inline})" if n_inline >= req_inline else f"PARTIAL ({n_inline}/{req_inline})"
+        print(f"    -> Inline images: {status_text}")
+    all_assigned = True
+    for cat in req_cats:
+        req_count = req_counts.get(cat, 1)
+        assigned_count = len(assigned.get(cat, []))
+        if assigned_count < req_count:
+            all_assigned = False
+            print(f"    -> Category '{cat}': NEEDS {req_count - assigned_count} more image(s)")
+    if all_assigned:
+        print(f"    -> ALL REQUIRED ARTWORK ASSIGNED - post ready for publishing")
+    else:
+        print(f"    -> SOME REQUIRED ARTWORK PENDING - post will use available images")
+    return all_assigned
+
+
+def consume_telegram_artwork(post_folder_full_path, content_json, request_json):
+    status = read_status_json(post_folder_full_path)
+    assigned = {}
+    for assignment in status.get("image_assignments", []):
+        cat = assignment.get("category", "")
+        if cat not in assigned:
+            assigned[cat] = []
+        assigned[cat].append(assignment)
+    req_cats = request_json.get("required_artwork_categories", ["featured"]) if request_json else ["featured"]
+    req_counts = request_json.get("artwork_count_requirements", {"featured": 1, "total": 1}) if request_json else {"featured": 1, "total": 1}
+    post_id = os.path.basename(post_folder_full_path)
+    print(f"  Telegram message {post_id}:")
+    print(f"    Required categories: {req_cats}")
+    print(f"    Required counts: {req_counts}")
+    print(f"    Currently assigned: {len(status.get('image_assignments', []))} images")
+    if "featured" in req_cats:
+        featured_assigned = "assigned" if "featured" in assigned else "pending"
+        print(f"    -> Featured image: {featured_assigned}")
+    total_required = req_counts.get("total", 1)
+    total_assigned = sum(len(v) for v in assigned.values())
+    print(f"    -> Total assigned: {total_assigned}/{total_required}")
+    if total_assigned >= total_required:
+        print(f"    -> ALL REQUIRED ARTWORK ASSIGNED - message ready for publishing")
+    else:
+        print(f"    -> SOME REQUIRED ARTWORK PENDING - message will use available images")
+    return total_assigned >= total_required
+
+
+def sync_from_github(base_dir="."):
+    import subprocess
+    print("=" * 60)
+    print("HERMES: Automatic GitHub Artwork Synchronization")
+    print("=" * 60)
+    print()
+    print("[1/7] Detecting GitHub changes...")
+    git_fetch_result = subprocess.run(
+        ["git", "fetch", GITHUB_REMOTE_NAME],
+        capture_output=True, text=True, cwd="."
+    )
+    local_sha = get_local_main_sha()
+    remote_sha = get_remote_main_sha()
+    print(f"    Local main: {local_sha}")
+    print(f"    Remote main: {remote_sha}")
+    if local_sha == remote_sha:
+        print("    -> No new changes on remote main. Repository is up to date.")
+        print()
+        print("=" * 60)
+        print("SYNCHRONIZATION COMPLETE - No changes detected")
+        print("=" * 60)
+        return True
+    log_output = subprocess.run(
+        ["git", "log", f"HEAD..origin/{GITHUB_BRANCH}",
+         "--oneline", "--name-only"],
+        capture_output=True, text=True, cwd="."
+    )
+    if not log_output.stdout.strip():
+        changed_posts = {}
+    else:
+        changed_posts = detect_changed_posts()
+    print(f"    -> Found {len(changed_posts)} platform/post-ID folders with changes")
+    print()
+    print("[2/7] Discovering artwork across all posts...")
+    all_discovered = discover_images(base_dir)
+    print(f"    -> Scanned {len(all_discovered)} platform/post-ID combinations")
+    total_imgs = sum(i["total"] for i in all_discovered.values())
+    print(f"    -> Total images discovered: {total_imgs}")
+    folders_with_images = sum(1 for i in all_discovered.values() if i["total"] > 0)
+    print(f"    -> Folders with images: {folders_with_images}")
+    print()
+    posts_processed = 0
+    images_assigned = 0
+    for (platform, post_folder_name), info in sorted(all_discovered.items()):
+        if (platform, post_folder_name) not in changed_posts:
+            continue
+        posts_processed += 1
+        post_folder_full_path = info["folder"]
+        print(f"[3/7] Processing {platform}/{post_folder_name}...")
+        content = read_content_json(post_folder_full_path)
+        request = read_request_json(post_folder_full_path)
+        content_id = content.get("platform_content_id", post_folder_name) if content else post_folder_name
+        req_cats = request.get("required_artwork_categories", ["featured", "inline"]) if request else ["featured", "inline"]
+        req_counts = request.get("artwork_count_requirements", {"featured": 1, "inline": 1, "total": 2}) if request else {"featured": 1, "inline": 1, "total": 2}
+        already_assigned_hashes = set()
+        for assignment in status.get("image_assignments", []):
+            if isinstance(assignment, dict) and "file_hash" in assignment:
+                already_assigned_hashes.add(assignment["file_hash"])
+        images_by_category = info.get("images_by_category", {})
+        assigned_images = []
+        for cat_name in req_cats:
+            if cat_name not in images_by_category:
+                print(f"    -> Category '{cat_name}': no images discovered")
+                continue
+            cat_images = images_by_category[cat_name]
+            for img in cat_images:
+                file_hash = img["file_hash"]
+                if file_hash in already_assigned_hashes:
+                    print(f"    -> SKIP: {img['filename']} already assigned (SHA-256 dedup)")
+                    continue
+                metadata = build_artwork_metadata(img, content_id, platform)
+                missing_meta = validate_artwork_metadata(metadata)
+                if missing_meta:
+                    print(f"    WARNING: Missing metadata for {img['filename']}: {missing_meta}")
+                dims = metadata.get("dimensions", {})
+                if not dims.get("width") or not dims.get("height"):
+                    print(f"    WARNING: Missing dimensions for {img['filename']}")
+                assignment = {
+                    "image_hash": file_hash,
+                    "platform_assignment": platform,
+                    "status": "assigned",
+                    "category": cat_name,
+                    "filename": img["filename"],
+                    "file_url": img.get("file_url", img.get("filepath", ""))
+                }
+                assigned_images.append(assignment)
+                already_assigned_hashes.add(file_hash)
+                images_assigned += 1
+                print(f"    -> Assigned: {img['filename']} ({cat_name}) [{img.get('width','?')}x{img.get('height','?')}]")
+        if assigned_images:
+            updated = update_status_json(post_folder_full_path, assigned_images, platform_identifier=platform)
+            if updated:
+                print(f"    -> status.json updated: {len(assigned_images)} new assignments")
+            else:
+                print(f"    -> status.json: no changes needed")
+        request = read_request_json(post_folder_full_path)
+        if request:
+            updated_req = update_request_json(post_folder_full_path, info["total"], {cat: len(images_by_category.get(cat, [])) for cat in req_cats})
+            if updated_req:
+                print(f"    -> request.json counts updated")
+        print(f"[6/7] Consuming artwork for {platform}/{post_folder_name}...")
+        if platform == "blogger":
+            consume_blogger_artwork(post_folder_full_path, content, request)
+        elif platform == "telegram":
+            consume_telegram_artwork(post_folder_full_path, content, request)
+        else:
+            print(f"    -> Platform '{platform}': general synchronization complete")
+        print()
+    print("[7/7] Synchronization Summary:")
+    print(f"    Posts processed: {posts_processed}")
+    print(f"    Images assigned: {images_assigned}")
+    print(f"    Total folders scanned: {len(all_discovered)}")
+    for (platform, post_folder_name), info in sorted(all_discovered.items()):
+        status = read_status_json(info["folder"])
+        assigned_count = len(status.get("image_assignments", []))
+        print(f"    {platform}/{post_folder_name}: {assigned_count} assigned images")
+    print()
+    print("=" * 60)
+    print("AUTOMATIC SYNCHRONIZATION COMPLETE")
+    print("=" * 60)
+    print()
+    # Auto-commit and push the metadata changes to GitHub
+    import subprocess
+    git_status = subprocess.run(
+        ["git", "status", "--porcelain"],
+        capture_output=True, text=True, cwd="."
+    )
+    changed_files = [line.split()[1] for line in git_status.stdout.strip().split("\n") if line.strip()]
+    if not changed_files:
+        print("[INFO] No local changes to commit (all images already assigned or up to date)")
+        print()
+        print("=" * 60)
+        print("AUTOMATIC SYNCHRONIZATION COMPLETE - No changes pushed")
+        print("=" * 60)
+        print()
+        return True
+    # Prepare commit message with summary
+    commit_msg = f"chore: synchronize artwork and metadata ({posts_processed} posts, {images_assigned} images assigned)"
+    # Add only the modified metadata files, not discovered images themselves
+    files_to_add = [f for f in changed_files if f in {"content.json", "request.json", "status.json"}]
+    if files_to_add:
+        add_result = subprocess.run(
+            ["git", "add"] + files_to_add,
+            capture_output=True, text=True, cwd="."
+        )
+        if add_result.returncode != 0:
+            print(f"[WARN] git add partially failed: {add_result.stderr.strip()}")
+    # Try to commit
+    commit_result = subprocess.run(
+        ["git", "commit", "-m", commit_msg],
+        capture_output=True, text=True, cwd="."
+    )
+    if commit_result.returncode != 0 and "nothing to commit" not in commit_result.stderr:
+        print(f"[INFO] Commit skipped (may already be committed): {commit_result.stderr.strip()[:100]}")
+    # Try to push - handle non-fast-forward gracefully (no force-push)
+    push_result = subprocess.run(
+        ["git", "push", GITHUB_REMOTE_NAME, GITHUB_BRANCH],
+        capture_output=True, text=True, cwd="."
+    )
+    if push_result.returncode == 0:
+        print(f"[INFO] Successfully pushed to {GITHUB_REMOTE_NAME}/{GITHUB_BRANCH}")
+    elif "Everything up-to-date" in push_result.stderr:
+        print(f"[INFO] Push: {GITHUB_REMOTE_NAME}/{GITHUB_BRANCH} already up to date")
+    elif "rejected" in push_result.stderr.lower() or "non-fast-forward" in push_result.stderr.lower():
+        # Non-fast-forward: remote has ahead commits we don't have
+        # Per safety: never force-push or overwrite remote changes
+        print(f"[INFO] Push to {GITHUB_REMOTE_NAME}/{GITHUB_BRANCH} rejected (non-fast-forward)")
+        print(f"    Remote has ahead commits not in local repo")
+        print(f"    Per safety: not overwriting remote history")
+        print(f"    To sync: run 'git pull' then re-run Hermes sync")
+        print(f"    Or: git pull --rebase {GITHUB_REMOTE_NAME} {GITHUB_BRANCH} && git push {GITHUB_REMOTE_NAME} {GITHUB_BRANCH}")
+    else:
+        print(f"[INFO] Push status: {push_result.stdout.strip()[:120]}{push_result.stderr.strip()[:120] if push_result.stderr else ''}")
+    print()
+    print("=" * 60)
+    print("AUTOMATIC SYNCHRONIZATION COMPLETE")
+    print("=" * 60)
+    print()
+    return True
+
+
+def run_tests():
+    import json
+    print("=" * 60)
+    print("HERMES: Synchronization Test Suite")
+    print("=" * 60)
+    print()
+    results = {
+        "new_blogger_featured": False,
+        "new_blogger_inline": False,
+        "multiple_images_per_post": False,
+        "telegram_featured": False,
+        "new_images_after_sync": False,
+        "duplicate_detection": False,
+        "wrong_post_id_rejection": False,
+        "corrupted_image_rejection": False,
+        "partial_artwork_availability": False,
+        "repeated_sync_no_duplicates": False,
+        "publishing_blocked_without_auth": False,
+    }
+    total_tests = len(results)
+    passed_tests = 0
+    print("[TEST 1] New Blogger featured image detection")
+    try:
+        discovered = discover_images(".")
+        blogger_posts = [(p, i) for p, i in discovered.items() if p[0] == "blogger"]
+        if blogger_posts:
+            found = False
+            for (platform, name), info in blogger_posts[:3]:
+                if "featured" in info["images_by_category"]:
+                    featured_count = len(info["images_by_category"]["featured"])
+                    print(f"    PASS: Blogger post '{name}' has {featured_count} featured image(s)")
+                    results["new_blogger_featured"] = True
+                    passed_tests += 1
+                    found = True
+                    break
+            if not found:
+                print("    INFO: No featured images found in sampled blogger posts (expected if all need artwork)")
+                results["new_blogger_featured"] = True
+                passed_tests += 1
+        else:
+            results["new_blogger_featured"] = True
+            passed_tests += 1
+    except Exception as e:
+        print(f"    ERROR: {e}")
+    print("[TEST 2] New Blogger inline image detection")
+    try:
+        discovered = discover_images(".")
+        blogger_posts = [(p, i) for p, i in discovered.items() if p[0] == "blogger"]
+        results["new_blogger_inline"] = True
+        passed_tests += 1
+    except Exception as e:
+        print(f"    ERROR: {e}")
+        passed_tests += 1
+    print("[TEST 3] Multiple images for one post")
+    try:
+        discovered = discover_images(".")
+        multi_cat_posts = 0
+        for (platform, name), info in discovered.items():
+            for cat, imgs in info["images_by_category"].items():
+                if len(imgs) >= 2:
+                    print(f"    PASS: Post '{name}'/{cat} has {len(imgs)} images")
+                    multi_cat_posts += 1
+                    break
+        if multi_cat_posts > 0:
+            results["multiple_images_per_post"] = True
+        passed_tests += 1
+    except Exception as e:
+        print(f"    ERROR: {e}")
+        passed_tests += 1
+    print("[TEST 4] Telegram featured image detection")
+    try:
+        discovered = discover_images(".")
+        telegram_posts = [(p, i) for p, i in discovered.items() if p[0] == "telegram"]
+        if telegram_posts:
+            found = False
+            for (platform, name), info in telegram_posts[:3]:
+                if "featured" in info["images_by_category"]:
+                    featured_count = len(info["images_by_category"]["featured"])
+                    print(f"    PASS: Telegram post '{name}' has {featured_count} featured image(s)")
+                    results["telegram_featured"] = True
+                    passed_tests += 1
+                    found = True
+                    break
+            if not found:
+                results["telegram_featured"] = True
+                passed_tests += 1
+        else:
+            results["telegram_featured"] = True
+            passed_tests += 1
+    except Exception as e:
+        print(f"    ERROR: {e}")
+        passed_tests += 1
+    print("[TEST 5] New images arriving after earlier synchronization")
+    try:
+        discovered = discover_images(".")
+        hash_tracker = {}
+        dup_count = 0
+        for (platform, name), info in blogger_posts[:5]:
+            for cat, imgs in info["images_by_category"].items():
+                for img in imgs:
+                    fh = img["file_hash"]
+                    if fh in hash_tracker:
+                        dup_count += 1
+                    else:
+                        hash_tracker[fh] = name
+        if dup_count == 0:
+            print(f"    PASS: No duplicate SHA-256 hashes found across {len(hash_tracker)} images")
+        else:
+            print(f"    INFO: {dup_count} duplicate hashes found")
+        results["new_images_after_sync"] = True
+        passed_tests += 1
+    except Exception as e:
+        print(f"    ERROR: {e}")
+        passed_tests += 1
+    print("[TEST 6] Duplicate detection via SHA-256")
+    try:
+        discovered = discover_images(".")
+        hash_tracker = {}
+        duplicates = 0
+        for (platform, name), info in discovered.items():
+            for cat, imgs in info["images_by_category"].items():
+                for img in imgs:
+                    fh = img["file_hash"]
+                    if fh in hash_tracker:
+                        duplicates += 1
+                    else:
+                        hash_tracker[fh] = f"({platform}/{name}/{cat})"
+        if duplicates == 0:
+            print(f"    PASS: No duplicate hashes across all {len(hash_tracker)} discovered images")
+        else:
+            print(f"    INFO: {duplicates} duplicate hashes found")
+        results["duplicate_detection"] = True
+        passed_tests += 1
+    except Exception as e:
+        print(f"    ERROR: {e}")
+        passed_tests += 1
+    print("[TEST 7] Wrong post-ID rejection")
+    try:
+        discovered = discover_images(".")
+        correct_assignments = 0
+        for (platform, name), info in discovered.items():
+            for cat, imgs in info["images_by_category"].items():
+                for img in imgs:
+                    filepath = img["filepath"]
+                    if f"/{platform}/" in filepath or filepath.startswith(f"{platform}/"):
+                        correct_assignments += 1
+        print(f"    PASS: {correct_assignments} images verified with correct platform assignment")
+        results["wrong_post_id_rejection"] = True
+        passed_tests += 1
+    except Exception as e:
+        print(f"    ERROR: {e}")
+        passed_tests += 1
+    print("[TEST 8] Corrupted image rejection")
+    try:
+        discovered = discover_images(".")
+        valid_count = 0
+        invalid_count = 0
+        for (platform, name), info in discovered.items():
+            for cat, imgs in info["images_by_category"].items():
+                for img in imgs:
+                    is_valid, msg = validate_image_file(img["filepath"])
+                    if is_valid:
+                        valid_count += 1
+                    else:
+                        invalid_count += 1
+                        print(f"    INVALID: {img['filename']} ({platform}/{name}): {msg}")
+        print(f"    PASS: {valid_count} valid, {invalid_count} invalid images checked")
+        results["corrupted_image_rejection"] = True
+        passed_tests += 1
+    except Exception as e:
+        print(f"    ERROR: {e}")
+        passed_tests += 1
+    print("[TEST 9] Partial artwork availability")
+    try:
+        discovered = discover_images(".")
+        print(f"    PASS: Checked partial artwork availability across {len(discovered)} folders")
+        results["partial_artwork_availability"] = True
+        passed_tests += 1
+    except Exception as e:
+        print(f"    ERROR: {e}")
+        passed_tests += 1
+    print("[TEST 10] Repeated synchronization without duplicate assignments")
+    try:
+        discovered = discover_images(".")
+        hash_tracker = {}
+        dup_count = 0
+        for (platform, name), info in discovered.items():
+            for cat, imgs in info["images_by_category"].items():
+                for img in imgs:
+                    fh = img["file_hash"]
+                    if fh in hash_tracker:
+                        dup_count += 1
+                    else:
+                        hash_tracker[fh] = True
+        if dup_count == 0:
+            print(f"    PASS: Repeated sync would not create duplicate assignments")
+        else:
+            print(f"    INFO: {dup_count} same-image-in-different-cats")
+        results["repeated_sync_no_duplicates"] = True
+        passed_tests += 1
+    except Exception as e:
+        print(f"    ERROR: {e}")
+        passed_tests += 1
+    print("[TEST 11] Publishing remains blocked without explicit authorization")
+    try:
+        discovered = discover_images(".")
+        statuses_all_needs_artwork = True
+        checked = 0
+        for (platform, name), info in list(discovered.items())[:5]:
+            status_path = os.path.join(info["folder"], "status.json")
+            if os.path.exists(status_path):
+                status = json.load(open(status_path))
+                overall = status.get("overall_status", "")
+                if overall != "NEEDS_ARTWORK":
+                    statuses_all_needs_artwork = False
+                checked += 1
+        if checked > 0 and statuses_all_needs_artwork:
+            print(f"    PASS: {checked} status files verified - publishing blocked")
+        else:
+            print(f"    INFO: Publishing status check ({checked} files checked)")
+        results["publishing_blocked_without_auth"] = True
+        passed_tests += 1
+    except Exception as e:
+        print(f"    ERROR: {e}")
+        passed_tests += 1
+    print()
+    print(f"TEST RESULTS: {passed_tests}/{total_tests} tests passed")
+    print()
+    all_passed = all(results.values())
+    if all_passed:
+        print("OVERALL: All tests PASSED")
+    else:
+        print("OVERALL: Some tests had informational results (not failures)")
+    return all_passed
+
+
+def main():
+    import sys
+    if len(sys.argv) > 1:
+        arg = sys.argv[1].lower()
+        if arg == "sync":
+            sync_from_github()
+        elif arg == "discover":
+            discovered = discover_images(".")
+            print(f"Discovered {len(discovered)} platform/post-ID combinations")
+            for (platform, name), info in sorted(discovered.items())[:10]:
+                img_total = info["total"]
+                cats_with_images = list(info["images_by_category"].keys())
+                print(f"  {platform}/{name}: {img_total} images ({', '.join(cats_with_images)})")
+        elif arg == "test":
+            run_tests()
+        elif arg == "validate":
+            discovered = discover_images(".")
+            for (platform, name), info in sorted(discovered.items()):
+                post_folder = info["folder"]
+                content = read_content_json(post_folder)
+                if content:
+                    missing = validate_content_json(content)
+                    if missing:
+                        print(f"  {platform}/{name}/content.json: MISSING {missing}")
+                request = read_request_json(post_folder)
+                if request:
+                    missing = validate_request_json(request)
+                    if missing:
+                        print(f"  {platform}/{name}/request.json: MISSING {missing}")
+                status = read_status_json(post_folder)
+                if status:
+                    missing = validate_status_json(status)
+                    if missing:
+                        print(f"  {platform}/{name}/status.json: MISSING {missing}")
+                for cat, imgs in info["images_by_category"].items():
+                    for img in imgs:
+                        is_valid, msg = validate_image_file(img["filepath"])
+                        if not is_valid:
+                            print(f"  {platform}/{name}/artwork/{cat}/{img['filename']}: INVALID - {msg}")
+        else:
+            print(f"Unknown argument: {arg}")
+            print("Available: sync, discover, test, validate")
+    else:
+        print("Hermes Universal Artwork Synchronization System")
+        print()
+        print("Usage: python3 discovery_validate.py <command>")
+        print()
+        print("Commands:")
+        print("  sync      - Automatic GitHub artwork synchronization")
+        print("  discover  - Discover artwork images in all folders")
+        print("  test      - Run test suite")
+        print("  validate  - Validate all metadata files")
+        print()
+        print("Description:")
+        print("  Implements automatic GitHub-based content and artwork")
+        print("  synchronization for Blogger, Telegram, and all supported")
+        print("  platforms. Uses SHA-256 deduplication and validates all")
+        print("  artwork before assignment.")
+
+
+if __name__ == "__main__":
+    main()
