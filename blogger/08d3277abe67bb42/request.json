@@ -1,0 +1,29 @@
+{
+  "platform_content_id": "08d3277abe67bb42",
+  "article_id": "08d3277abe67bb42",
+  "blog_post_id": "7154803644382321838",
+  "blog_url": "https://anime-archive-fan.blogspot.com/2026/12/the-apothecary-diaries-season-2-release.html",
+  "required_artwork_categories": [
+    "featured",
+    "inline"
+  ],
+  "artwork_count_requirements": {
+    "featured": 1,
+    "inline": 1,
+    "total": 2
+  },
+  "artwork_by_category": {
+    "featured": [],
+    "inline": []
+  },
+  "status": "NEEDS_ARTWORK",
+  "created_at": "2026-12-08T12:58:10.241306+00:00",
+  "published_without_images": true,
+  "artwork_retry_eligible": true,
+  "discovered_total": 0,
+  "discovered_by_category": {
+    "featured": 0,
+    "inline": 0
+  },
+  "last_discovery_sync": "2026-12-19T16:35:04.153250+00:00"
+}

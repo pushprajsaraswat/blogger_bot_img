@@ -1,0 +1,29 @@
+{
+  "platform_content_id": "bb9a822e5b4ee164",
+  "article_id": "bb9a822e5b4ee164",
+  "blog_post_id": "138809579354658572",
+  "blog_url": "https://anime-archive-official.blogspot.com/2026/12/frieren-beyond-journeys-end-time-loss_021175135.html",
+  "required_artwork_categories": [
+    "featured",
+    "inline"
+  ],
+  "artwork_count_requirements": {
+    "featured": 1,
+    "inline": 1,
+    "total": 2
+  },
+  "artwork_by_category": {
+    "featured": [],
+    "inline": []
+  },
+  "status": "NEEDS_ARTWORK",
+  "created_at": "2026-12-09T00:26:17.576886+00:00",
+  "published_without_images": true,
+  "artwork_retry_eligible": true,
+  "discovered_total": 0,
+  "discovered_by_category": {
+    "featured": 0,
+    "inline": 0
+  },
+  "last_discovery_sync": "2026-12-19T16:35:07.001962+00:00"
+}

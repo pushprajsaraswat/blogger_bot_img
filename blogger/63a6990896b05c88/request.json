@@ -1,0 +1,29 @@
+{
+  "platform_content_id": "63a6990896b05c88",
+  "article_id": "63a6990896b05c88",
+  "blog_post_id": "5257503691505338097",
+  "blog_url": "https://anime-archive-official.blogspot.com/2026/12/blue-lock-season-2-everything-we-know.html",
+  "required_artwork_categories": [
+    "featured",
+    "inline"
+  ],
+  "artwork_count_requirements": {
+    "featured": 1,
+    "inline": 1,
+    "total": 2
+  },
+  "artwork_by_category": {
+    "featured": [],
+    "inline": []
+  },
+  "status": "NEEDS_ARTWORK",
+  "created_at": "2026-12-08T12:51:33.678141+00:00",
+  "published_without_images": true,
+  "artwork_retry_eligible": true,
+  "discovered_total": 0,
+  "discovered_by_category": {
+    "featured": 0,
+    "inline": 0
+  },
+  "last_discovery_sync": "2026-12-19T16:35:05.123350+00:00"
+}

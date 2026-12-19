@@ -1,0 +1,29 @@
+{
+  "platform_content_id": "94e66d6e9a922ef28b585a004134cce93a4da218ff2d26d1d9b4a1fe37ac80d0",
+  "article_id": "94e66d6e9a922ef28b585a004134cce93a4da218ff2d26d1d9b4a1fe37ac80d0",
+  "blog_post_id": "2973847358059738831",
+  "blog_url": "https://anime-archive-official.blogspot.com/2026/12/demon-slayer-kimetsu-no-yaiba-anime_01545860759.html",
+  "required_artwork_categories": [
+    "featured",
+    "inline"
+  ],
+  "artwork_count_requirements": {
+    "featured": 1,
+    "inline": 1,
+    "total": 2
+  },
+  "artwork_by_category": {
+    "featured": [],
+    "inline": []
+  },
+  "status": "NEEDS_ARTWORK",
+  "created_at": "2026-12-09T12:27:40.792440+00:00",
+  "published_without_images": true,
+  "artwork_retry_eligible": true,
+  "discovered_total": 0,
+  "discovered_by_category": {
+    "featured": 0,
+    "inline": 0
+  },
+  "last_discovery_sync": "2026-12-19T16:35:06.719857+00:00"
+}

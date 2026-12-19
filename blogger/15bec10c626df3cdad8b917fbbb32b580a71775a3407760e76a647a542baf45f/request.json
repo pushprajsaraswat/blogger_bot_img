@@ -1,0 +1,29 @@
+{
+  "platform_content_id": "15bec10c626df3cdad8b917fbbb32b580a71775a3407760e76a647a542baf45f",
+  "article_id": "15bec10c626df3cdad8b917fbbb32b580a71775a3407760e76a647a542baf45f",
+  "blog_post_id": "7610101928873929459",
+  "blog_url": "https://anime-archive-fan.blogspot.com/2026/12/ranma-12-anime-adaptation-everything-we.html",
+  "required_artwork_categories": [
+    "featured",
+    "inline"
+  ],
+  "artwork_count_requirements": {
+    "featured": 1,
+    "inline": 1,
+    "total": 2
+  },
+  "artwork_by_category": {
+    "featured": [],
+    "inline": []
+  },
+  "status": "NEEDS_ARTWORK",
+  "created_at": "2026-12-13T08:50:21.629408+00:00",
+  "published_without_images": true,
+  "artwork_retry_eligible": true,
+  "discovered_total": 0,
+  "discovered_by_category": {
+    "featured": 0,
+    "inline": 0
+  },
+  "last_discovery_sync": "2026-12-19T16:35:04.391196+00:00"
+}

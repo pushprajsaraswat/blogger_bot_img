@@ -1,0 +1,29 @@
+{
+  "platform_content_id": "f9fa41301ee650101769472f754bf3dd1ab9a907f4445973d4cd8842dd7843d7",
+  "article_id": "f9fa41301ee650101769472f754bf3dd1ab9a907f4445973d4cd8842dd7843d7",
+  "blog_post_id": "6423061206089912991",
+  "blog_url": "https://anime-archive-fan.blogspot.com/2026/12/spy-x-family-upcoming-season-preview.html",
+  "required_artwork_categories": [
+    "featured",
+    "inline"
+  ],
+  "artwork_count_requirements": {
+    "featured": 1,
+    "inline": 1,
+    "total": 2
+  },
+  "artwork_by_category": {
+    "featured": [],
+    "inline": []
+  },
+  "status": "NEEDS_ARTWORK",
+  "created_at": "2026-12-09T12:25:25.388921+00:00",
+  "published_without_images": true,
+  "artwork_retry_eligible": true,
+  "discovered_total": 0,
+  "discovered_by_category": {
+    "featured": 0,
+    "inline": 0
+  },
+  "last_discovery_sync": "2026-12-19T16:35:08.363463+00:00"
+}

@@ -1,0 +1,29 @@
+{
+  "platform_content_id": "09c4fc56c144a60aa47680340335e4cfe48880a4dee5c8511ad6633a1fee78b1",
+  "article_id": "09c4fc56c144a60aa47680340335e4cfe48880a4dee5c8511ad6633a1fee78b1",
+  "blog_post_id": "1536509824755801590",
+  "blog_url": "https://anime-archive-fan.blogspot.com/2026/12/kaiju-no-8-season-2-july-2025-release.html",
+  "required_artwork_categories": [
+    "featured",
+    "inline"
+  ],
+  "artwork_count_requirements": {
+    "featured": 1,
+    "inline": 1,
+    "total": 2
+  },
+  "artwork_by_category": {
+    "featured": [],
+    "inline": []
+  },
+  "status": "NEEDS_ARTWORK",
+  "created_at": "2026-12-09T12:02:25.671559+00:00",
+  "published_without_images": true,
+  "artwork_retry_eligible": true,
+  "discovered_total": 0,
+  "discovered_by_category": {
+    "featured": 0,
+    "inline": 0
+  },
+  "last_discovery_sync": "2026-12-19T16:35:04.170685+00:00"
+}

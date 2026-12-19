@@ -1,0 +1,29 @@
+{
+  "platform_content_id": "f1b906d0ca8b6daddbd0f0cf0d531a92405a9eb98cc0881b62adcc05aaa86dfd",
+  "article_id": "f1b906d0ca8b6daddbd0f0cf0d531a92405a9eb98cc0881b62adcc05aaa86dfd",
+  "blog_post_id": "3328483454253412745",
+  "blog_url": "https://anime-archive-official.blogspot.com/2026/12/frieren-beyond-journeys-end-meditative.html",
+  "required_artwork_categories": [
+    "featured",
+    "inline"
+  ],
+  "artwork_count_requirements": {
+    "featured": 1,
+    "inline": 1,
+    "total": 2
+  },
+  "artwork_by_category": {
+    "featured": [],
+    "inline": []
+  },
+  "status": "NEEDS_ARTWORK",
+  "created_at": "2026-12-09T12:09:49.982390+00:00",
+  "published_without_images": true,
+  "artwork_retry_eligible": true,
+  "discovered_total": 0,
+  "discovered_by_category": {
+    "featured": 0,
+    "inline": 0
+  },
+  "last_discovery_sync": "2026-12-19T16:35:07.964487+00:00"
+}

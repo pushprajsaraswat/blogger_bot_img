@@ -1,0 +1,29 @@
+{
+  "platform_content_id": "b533c4e13b0c334e",
+  "article_id": "b533c4e13b0c334e",
+  "blog_post_id": "3476395037969643151",
+  "blog_url": "https://anime-archive-fan.blogspot.com/2026/12/tokyo-revengers-season-everything-we_01211118521.html",
+  "required_artwork_categories": [
+    "featured",
+    "inline"
+  ],
+  "artwork_count_requirements": {
+    "featured": 1,
+    "inline": 1,
+    "total": 2
+  },
+  "artwork_by_category": {
+    "featured": [],
+    "inline": []
+  },
+  "status": "NEEDS_ARTWORK",
+  "created_at": "2026-12-08T16:51:05.601839+00:00",
+  "published_without_images": true,
+  "artwork_retry_eligible": true,
+  "discovered_total": 0,
+  "discovered_by_category": {
+    "featured": 0,
+    "inline": 0
+  },
+  "last_discovery_sync": "2026-12-19T16:35:06.929549+00:00"
+}

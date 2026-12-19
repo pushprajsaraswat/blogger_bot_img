@@ -1,0 +1,29 @@
+{
+  "platform_content_id": "aa9a0cf69f63671d42d88e0aefc3fad950158479fb84504a4ab454fed4fa38c4",
+  "article_id": "aa9a0cf69f63671d42d88e0aefc3fad950158479fb84504a4ab454fed4fa38c4",
+  "blog_post_id": "8818831972050288680",
+  "blog_url": "https://anime-archive-official.blogspot.com/2026/12/jujutsu-kaisen-season-4-culling-game.html",
+  "required_artwork_categories": [
+    "featured",
+    "inline"
+  ],
+  "artwork_count_requirements": {
+    "featured": 1,
+    "inline": 1,
+    "total": 2
+  },
+  "artwork_by_category": {
+    "featured": [],
+    "inline": []
+  },
+  "status": "NEEDS_ARTWORK",
+  "created_at": "2026-12-09T16:40:22.746081+00:00",
+  "published_without_images": true,
+  "artwork_retry_eligible": true,
+  "discovered_total": 0,
+  "discovered_by_category": {
+    "featured": 0,
+    "inline": 0
+  },
+  "last_discovery_sync": "2026-12-19T16:35:06.861233+00:00"
+}

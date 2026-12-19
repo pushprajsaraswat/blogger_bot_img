@@ -1,0 +1,29 @@
+{
+  "platform_content_id": "c611365948d97259",
+  "article_id": "c611365948d97259",
+  "blog_post_id": "8285771829125892165",
+  "blog_url": "https://anime-archive-official.blogspot.com/2026/12/jujutsu-kaisen-cursed-energy-shibuya_01641597232.html",
+  "required_artwork_categories": [
+    "featured",
+    "inline"
+  ],
+  "artwork_count_requirements": {
+    "featured": 1,
+    "inline": 1,
+    "total": 2
+  },
+  "artwork_by_category": {
+    "featured": [],
+    "inline": []
+  },
+  "status": "NEEDS_ARTWORK",
+  "created_at": "2026-12-09T00:54:39.673653+00:00",
+  "published_without_images": true,
+  "artwork_retry_eligible": true,
+  "discovered_total": 0,
+  "discovered_by_category": {
+    "featured": 0,
+    "inline": 0
+  },
+  "last_discovery_sync": "2026-12-19T16:35:07.078066+00:00"
+}

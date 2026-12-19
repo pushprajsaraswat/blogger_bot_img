@@ -1,0 +1,29 @@
+{
+  "platform_content_id": "f4c35e72581a949674c0824e3c7b03970bcfe6a6cc9f2fc9ddc789fa5f155e67",
+  "article_id": "f4c35e72581a949674c0824e3c7b03970bcfe6a6cc9f2fc9ddc789fa5f155e67",
+  "blog_post_id": "1937588329188187651",
+  "blog_url": "https://anime-archive-fan.blogspot.com/2026/12/chainsaw-man-anime-what-we-know-about.html",
+  "required_artwork_categories": [
+    "featured",
+    "inline"
+  ],
+  "artwork_count_requirements": {
+    "featured": 1,
+    "inline": 1,
+    "total": 2
+  },
+  "artwork_by_category": {
+    "featured": [],
+    "inline": []
+  },
+  "status": "NEEDS_ARTWORK",
+  "created_at": "2026-12-09T12:30:27.773248+00:00",
+  "published_without_images": true,
+  "artwork_retry_eligible": true,
+  "discovered_total": 0,
+  "discovered_by_category": {
+    "featured": 0,
+    "inline": 0
+  },
+  "last_discovery_sync": "2026-12-19T16:35:08.216633+00:00"
+}

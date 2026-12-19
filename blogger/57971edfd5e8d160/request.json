@@ -1,0 +1,29 @@
+{
+  "platform_content_id": "57971edfd5e8d160",
+  "article_id": "57971edfd5e8d160",
+  "blog_post_id": "3953273059331001603",
+  "blog_url": "https://anime-archive-official.blogspot.com/2026/12/witch-watch-anime-adaptation-studio-and.html",
+  "required_artwork_categories": [
+    "featured",
+    "inline"
+  ],
+  "artwork_count_requirements": {
+    "featured": 1,
+    "inline": 1,
+    "total": 2
+  },
+  "artwork_by_category": {
+    "featured": [],
+    "inline": []
+  },
+  "status": "NEEDS_ARTWORK",
+  "created_at": "2026-12-08T12:57:07.756234+00:00",
+  "published_without_images": true,
+  "artwork_retry_eligible": true,
+  "discovered_total": 0,
+  "discovered_by_category": {
+    "featured": 0,
+    "inline": 0
+  },
+  "last_discovery_sync": "2026-12-19T16:35:04.912513+00:00"
+}

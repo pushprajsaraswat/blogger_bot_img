@@ -1,0 +1,29 @@
+{
+  "platform_content_id": "e2e4fd03a80a61e0",
+  "article_id": "e2e4fd03a80a61e0",
+  "blog_post_id": "6831362411536410217",
+  "blog_url": "https://anime-archive-fan.blogspot.com/2026/12/chainsaw-man-anime-upcoming-preview.html",
+  "required_artwork_categories": [
+    "featured",
+    "inline"
+  ],
+  "artwork_count_requirements": {
+    "featured": 1,
+    "inline": 1,
+    "total": 2
+  },
+  "artwork_by_category": {
+    "featured": [],
+    "inline": []
+  },
+  "status": "NEEDS_ARTWORK",
+  "created_at": "2026-12-13T07:39:50.601697+00:00",
+  "published_without_images": true,
+  "artwork_retry_eligible": true,
+  "discovered_total": 0,
+  "discovered_by_category": {
+    "featured": 0,
+    "inline": 0
+  },
+  "last_discovery_sync": "2026-12-19T16:35:07.437823+00:00"
+}

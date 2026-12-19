@@ -1,0 +1,29 @@
+{
+  "platform_content_id": "8f48488c3df0c28f",
+  "article_id": "8f48488c3df0c28f",
+  "blog_post_id": "783867669211748210",
+  "blog_url": "https://anime-archive-fan.blogspot.com/2026/12/my-hero-academia-next-chapter-of-anime.html",
+  "required_artwork_categories": [
+    "featured",
+    "inline"
+  ],
+  "artwork_count_requirements": {
+    "featured": 1,
+    "inline": 1,
+    "total": 2
+  },
+  "artwork_by_category": {
+    "featured": [],
+    "inline": []
+  },
+  "status": "NEEDS_ARTWORK",
+  "created_at": "2026-12-13T12:40:36.398877+00:00",
+  "published_without_images": true,
+  "artwork_retry_eligible": true,
+  "discovered_total": 0,
+  "discovered_by_category": {
+    "featured": 0,
+    "inline": 0
+  },
+  "last_discovery_sync": "2026-12-19T16:35:06.655903+00:00"
+}

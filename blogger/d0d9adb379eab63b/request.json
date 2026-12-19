@@ -1,0 +1,29 @@
+{
+  "platform_content_id": "d0d9adb379eab63b",
+  "article_id": "d0d9adb379eab63b",
+  "blog_post_id": "621090222262009499",
+  "blog_url": "https://anime-archive-official.blogspot.com/2026/12/solo-leveling-arise-from-shadow.html",
+  "required_artwork_categories": [
+    "featured",
+    "inline"
+  ],
+  "artwork_count_requirements": {
+    "featured": 1,
+    "inline": 1,
+    "total": 2
+  },
+  "artwork_by_category": {
+    "featured": [],
+    "inline": []
+  },
+  "status": "NEEDS_ARTWORK",
+  "created_at": "2026-12-08T15:50:55.857342+00:00",
+  "published_without_images": true,
+  "artwork_retry_eligible": true,
+  "discovered_total": 0,
+  "discovered_by_category": {
+    "featured": 0,
+    "inline": 0
+  },
+  "last_discovery_sync": "2026-12-19T16:35:07.172959+00:00"
+}

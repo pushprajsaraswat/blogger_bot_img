@@ -1,0 +1,29 @@
+{
+  "platform_content_id": "5bde30de6ae168fce6839587f86820ff7da2033c210d6d5675e0933433ad5518",
+  "article_id": "5bde30de6ae168fce6839587f86820ff7da2033c210d6d5675e0933433ad5518",
+  "blog_post_id": "5231866637755021921",
+  "blog_url": "https://anime-archive-fan.blogspot.com/2026/12/tags-substantive-specific-content-n.html",
+  "required_artwork_categories": [
+    "featured",
+    "inline"
+  ],
+  "artwork_count_requirements": {
+    "featured": 1,
+    "inline": 1,
+    "total": 2
+  },
+  "artwork_by_category": {
+    "featured": [],
+    "inline": []
+  },
+  "status": "NEEDS_ARTWORK",
+  "created_at": "2026-12-13T14:54:38.537143+00:00",
+  "published_without_images": true,
+  "artwork_retry_eligible": true,
+  "discovered_total": 0,
+  "discovered_by_category": {
+    "featured": 0,
+    "inline": 0
+  },
+  "last_discovery_sync": "2026-12-19T16:35:04.930687+00:00"
+}
